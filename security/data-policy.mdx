@@ -1,0 +1,282 @@
+---
+title: Data Policy
+description: Data collection, storage, and usage policies for ContextFort
+icon: database
+---
+
+<Info>
+**Last Updated:** January 2025
+</Info>
+
+## Overview
+
+This document describes what data ContextFort collects, how it's stored, and how it's used.
+
+<Warning>
+ContextFort is built on a **local-first architecture**. All screenshots and session data remain on your device and are never transmitted to external servers.
+</Warning>
+
+## Data Collection
+
+### Screenshots
+
+<Accordion title="What's Captured">
+  - Screenshots of web pages during agent sessions
+  - **May contain PII/PHI** (personal information, health information, financial data)
+  - Captured automatically when agent mode is active
+</Accordion>
+
+<Accordion title="Storage">
+  - Stored locally in Chrome Extension Storage
+  - **Encrypted at rest** by Chrome's built-in encryption
+  - **Never transmitted** to external servers
+  - Not synced to cloud or other devices
+</Accordion>
+
+<Accordion title="Retention">
+  - Stored indefinitely until manually deleted
+  - No automatic expiration
+  - User has full control over deletion
+</Accordion>
+
+### Session Data
+
+**What's Collected:**
+- URLs visited during agent sessions
+- Timestamps of agent start/stop
+- Actions taken by agent (clicks, inputs)
+- Domain transitions
+
+**Storage:**
+- Local Chrome Extension Storage only
+- Encrypted at rest by Chrome
+- Never transmitted externally
+
+### Blocking Rules
+
+**What's Stored:**
+- Domain blocking configurations
+- URL pair blocking rules
+- Element selector rules
+- Governance rules
+
+**Storage:**
+- Local Chrome Extension Storage
+- User-configured, no default rules
+
+---
+
+## Data Usage
+
+### How Data Is Used
+
+<Tabs>
+  <Tab title="Screenshots">
+    - Display in Visibility dashboard
+    - Export via Downloads page
+    - User review and audit trail
+  </Tab>
+  <Tab title="Session Data">
+    - Display session history
+    - Enforce blocking rules
+    - Track agent activity
+  </Tab>
+  <Tab title="Blocking Rules">
+    - Enforce security policies
+    - Prevent unauthorized agent actions
+    - Context mixing prevention
+  </Tab>
+</Tabs>
+
+### Who Has Access
+
+<Note>
+**Only the user** on their local machine has access to data.
+</Note>
+
+**No access by:**
+- ContextFort servers (no servers exist)
+- Third parties
+- Other users
+- Cloud storage
+
+---
+
+## Data Security
+
+### Encryption
+
+<CardGroup cols={2}>
+  <Card title="At Rest" icon="lock">
+    Chrome encrypts extension storage using OS-level encryption
+  </Card>
+  <Card title="In Transit" icon="shield-check">
+    N/A - No data transmission occurs
+  </Card>
+</CardGroup>
+
+### Access Controls
+
+- Only the ContextFort extension can access its storage
+- Isolated from other extensions and websites
+- Requires Chrome Extension permissions
+
+### Compliance
+
+<Info>
+**PII/PHI Handling:**
+- Screenshots may contain PII/PHI from web pages
+- All data remains on user's device
+- No HIPAA business associate agreement required (no data transmission)
+- User responsible for data on their device
+</Info>
+
+---
+
+## Data Deletion
+
+### Manual Deletion
+
+<Accordion title="Delete All Data">
+  1. Go to `chrome://extensions/`
+  2. Find ContextFort
+  3. Click "Details"
+  4. Click "Clear storage" or "Remove extension data"
+</Accordion>
+
+<Accordion title="Delete Specific Sessions">
+  1. Open ContextFort dashboard
+  2. Go to Instances or Visibility
+  3. Delete individual sessions (if implemented)
+</Accordion>
+
+<Accordion title="Uninstall">
+  Removing the extension deletes all local data immediately
+</Accordion>
+
+### Data Retention
+
+- No automatic deletion
+- No server-side retention (no servers)
+- User controls all retention policies
+- **Recommended:** Clear data regularly to minimize PII exposure
+
+---
+
+## Analytics (Optional)
+
+### PostHog
+
+<Accordion title="What's Sent">
+  - Event names (agent_start, agent_stop, rule_updated)
+  - Event timestamps
+  - Extension version
+  - **No PII, no screenshots, no session data**
+</Accordion>
+
+<Accordion title="How to Disable">
+  Edit `background.js` line 2:
+  ```javascript
+  ENABLE_POSTHOG = false
+  ```
+  See [POSTHOG.md](https://github.com/ContextFort-AI/ContextFort/blob/main/POSTHOG.md) for details
+</Accordion>
+
+---
+
+## Enterprise Deployment (Future)
+
+### Planned Features
+
+<Warning>
+**Current Status:**
+- Not implemented
+- All data local only
+- No centralized collection
+</Warning>
+
+**Centralized Dashboard:**
+- Aggregate session data across organization
+- Admin console for security team
+- Policy management
+
+**When Available:**
+- SOC2 compliance required
+- Encryption in transit (HTTPS)
+- Role-based access control
+- Data retention policies
+
+---
+
+## Third Party Services
+
+### Current
+
+- **PostHog** (optional, can be disabled)
+  - Analytics only
+  - No PII transmission
+  - Event names and timestamps only
+
+### Future
+
+- Centralized cloud storage (when enterprise features launch)
+- Will require separate compliance documentation
+- Will be opt-in for enterprise customers
+
+---
+
+## User Rights
+
+### Your Rights
+
+<CardGroup cols={2}>
+  <Card title="Right to Access" icon="eye">
+    View all your data in the dashboard
+  </Card>
+  <Card title="Right to Delete" icon="trash">
+    Clear storage or uninstall extension
+  </Card>
+  <Card title="Right to Export" icon="download">
+    Use Downloads page to export sessions/screenshots
+  </Card>
+  <Card title="Right to Opt-Out" icon="ban">
+    Disable PostHog analytics
+  </Card>
+</CardGroup>
+
+### How to Exercise Rights
+
+- **Access:** Open ContextFort dashboard
+- **Delete:** Clear storage via `chrome://extensions/`
+- **Export:** Use Downloads page in dashboard
+- **Opt-Out:** Set `ENABLE_POSTHOG = false`
+
+---
+
+## Changes to This Policy
+
+We may update this data policy. Changes will be posted in this file with an updated "Last Updated" date.
+
+---
+
+## Contact
+
+For data policy questions:
+- Open an issue on [GitHub](https://github.com/ContextFort-AI/ContextFort/issues)
+- Email: security@contextfort.ai
+
+---
+
+## Summary
+
+<Check>
+- **All data stored locally** on your machine
+- **No external transmission** of screenshots or session data
+- **Encrypted at rest** by Chrome
+- **User controls deletion** - Clear anytime
+- **Optional analytics** - Can be disabled with one line change
+</Check>
+
+<Warning>
+**May contain PII/PHI** in screenshots - User responsible for data on their device
+</Warning>

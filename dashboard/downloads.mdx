@@ -1,0 +1,319 @@
+---
+title: Downloads
+description: Monitor all file downloads across agent sessions with detailed tracking and categorization
+---
+
+The Downloads page provides comprehensive monitoring of all file downloads initiated by the browser, including downloads from agent sessions. Track file types, sizes, sources, and security status.
+
+## Overview
+
+The Downloads page displays:
+- **Total downloads** across all sessions
+- **Completed downloads** that finished successfully
+- **Dangerous downloads** flagged by Chrome's security checks
+- **Download history** with full details and pagination
+
+<Info>
+Download tracking captures all browser downloads, not just those from agent sessions.
+</Info>
+
+## Statistics Cards
+
+Three stat cards at the top provide quick insights:
+
+### Total Downloads
+
+- **Icon**: Download icon
+- **Value**: Total number of downloads (all time)
+- **Description**: "All time"
+
+### Completed
+
+- **Icon**: File icon
+- **Badge**: Green (success variant)
+- **Value**: Number of successfully completed downloads
+- **Description**: "Successfully downloaded"
+
+### Dangerous
+
+- **Icon**: Alert triangle icon  
+- **Badge**: Red (error variant)
+- **Value**: Number of downloads flagged as potentially harmful
+- **Description**: "Potentially harmful"
+
+<Warning>
+Always review "Dangerous" downloads immediately. They may contain malware or other security threats.
+</Warning>
+
+## Download History Table
+
+The main table displays all downloads with detailed information.
+
+### Table Columns
+
+| Column | Description |
+|--------|-------------|
+| **Type** | Emoji icon representing file category |
+| **Time** | Download time in `HH:MM:SS` format (24-hour) |
+| **Date** | Download date as `MMM DD` |
+| **Filename** | File name and source hostname |
+| **Size** | Human-readable file size |
+| **Category** | File category badge (document, image, etc.) |
+| **Status** | Safety status (Safe or Danger badge) |
+
+### File Categories
+
+Downloads are automatically categorized:
+
+<CardGroup cols={3}>
+  <Card title="Documents" icon="file-text">
+    📄 PDF, DOC, TXT files
+    
+    Badge: Blue
+  </Card>
+  
+  <Card title="Spreadsheets" icon="table">
+    📊 XLS, XLSX, CSV files
+    
+    Badge: Green
+  </Card>
+  
+  <Card title="Presentations" icon="presentation">
+    📽️ PPT, PPTX files
+    
+    Badge: Purple
+  </Card>
+  
+  <Card title="Images" icon="image">
+    🖼️ PNG, JPG, GIF, SVG files
+    
+    Badge: Pink
+  </Card>
+  
+  <Card title="Videos" icon="video">
+    🎬 MP4, AVI, MOV files
+    
+    Badge: Red
+  </Card>
+  
+  <Card title="Audio" icon="music">
+    🎵 MP3, WAV, OGG files
+    
+    Badge: Indigo
+  </Card>
+  
+  <Card title="Archives" icon="archive">
+    📦 ZIP, TAR, GZ, RAR files
+    
+    Badge: Yellow
+  </Card>
+  
+  <Card title="Executables" icon="cog">
+    ⚙️ EXE, DMG, APP files
+    
+    Badge: Orange
+  </Card>
+  
+  <Card title="Code" icon="code">
+    💻 JS, PY, HTML, CSS files
+    
+    Badge: Cyan
+  </Card>
+  
+  <Card title="Data" icon="database">
+    📊 JSON, XML, SQL files
+    
+    Badge: Teal
+  </Card>
+  
+  <Card title="Other" icon="file">
+    📁 Uncategorized files
+    
+    Badge: Gray
+  </Card>
+</CardGroup>
+
+<Tip>
+Categories are determined by file extension. The extension is extracted from the filename.
+</Tip>
+
+## Download Details
+
+Each download row displays:
+
+### Filename and Source
+
+- **Top line**: Full filename (truncated if too long, hover to see full name)
+- **Bottom line**: Hostname of the download source (e.g., `github.com`)
+
+### Time Information
+
+- **Time**: 24-hour format (e.g., `14:30:45`)
+- **Date**: Abbreviated month and day (e.g., `Jan 15`)
+
+### File Size
+
+Human-readable format:
+- `123 B` - Bytes
+- `4.5 KB` - Kilobytes
+- `12.3 MB` - Megabytes  
+- `1.2 GB` - Gigabytes
+
+### Safety Status
+
+- **Green "Safe" badge**: Download passed Chrome's security checks
+- **Red "Danger" badge with alert icon**: Download flagged as potentially harmful
+
+<Warning>
+Dangerous downloads are highlighted with a red background row. Exercise extreme caution.
+</Warning>
+
+## Pagination
+
+The table shows 20 downloads per page.
+
+### Pagination Controls
+
+- **Previous button**: Go to previous page (disabled on page 1)
+- **Page indicator**: "Page X of Y"
+- **Next button**: Go to next page (disabled on last page)
+- **Results summary**: "Showing X to Y of Z downloads"
+
+<Steps>
+  <Step title="Navigate pages">
+    Use Previous/Next buttons to browse through downloads.
+  </Step>
+  
+  <Step title="Check page count">
+    The indicator shows current page and total pages.
+  </Step>
+  
+  <Step title="Track position">
+    The summary at bottom shows which downloads are currently visible.
+  </Step>
+</Steps>
+
+## Refreshing Data
+
+The page auto-refreshes every 5 seconds to capture new downloads. You can also manually refresh:
+
+- Click the **Refresh** button in the top-right
+- Refreshing resets to page 1
+- Current downloads are reloaded from Chrome storage
+
+<Info>
+Auto-refresh ensures you see new downloads as they happen, without manual intervention.
+</Info>
+
+## Empty States
+
+### No Downloads Yet
+
+If you see this message:
+- No downloads have been tracked
+- Chrome storage was cleared
+- The extension hasn't captured any downloads yet
+
+The empty state shows:
+- Download icon
+- "No downloads yet" heading
+- "Download activity will appear here" message
+
+## Download Tracking
+
+Downloads are tracked using Chrome's `downloads` API:
+
+1. Background script listens for `chrome.downloads.onCreated`
+2. Download metadata is captured:
+   - Filename, URL, referrer
+   - File size, MIME type, extension
+   - Start time, state, danger status
+   - Categorization based on extension
+3. Download is saved to `chrome.storage.local` (key: `downloadRequests`)
+4. Dashboard loads and displays the data
+
+<Tip>
+All downloads are tracked, even if initiated outside of agent sessions.
+</Tip>
+
+## Use Cases
+
+### Security Auditing
+
+Review downloads to:
+- Verify no malicious files were downloaded
+- Check for unexpected executable downloads
+- Audit file sources and types
+
+### Data Exfiltration Detection
+
+Monitor for:
+- Large downloads of data files
+- Downloads from unexpected domains
+- Multiple downloads in quick succession
+
+### Compliance Reporting
+
+Track:
+- What files agents downloaded
+- When downloads occurred
+- File types and categories
+
+## Best Practices
+
+<Steps>
+  <Step title="Review regularly">
+    Check the Downloads page daily to stay aware of file download activity.
+  </Step>
+  
+  <Step title="Investigate dangerous downloads">
+    Always review red-flagged downloads immediately. Delete if suspicious.
+  </Step>
+  
+  <Step title="Monitor executables">
+    Pay special attention to executable downloads (⚙️). Verify they're expected.
+  </Step>
+  
+  <Step title="Check unknown sources">
+    If a download is from an unfamiliar domain, investigate before opening the file.
+  </Step>
+  
+  <Step title="Correlate with sessions">
+    Cross-reference download times with session activity in the Visibility page.
+  </Step>
+</Steps>
+
+## Technical Details
+
+The Downloads page:
+- Loads from `chrome.storage.local` (key: `downloadRequests`)
+- Auto-refreshes every 5 seconds via `setInterval`
+- Shows 20 items per page
+- Categorizes files based on extension mapping
+- Highlights dangerous downloads with red background
+- Uses Chrome's `downloads` API danger and state flags
+
+## Danger States
+
+Chrome's download API can flag downloads as:
+
+- **safe**: No threat detected
+- **dangerous**: Known malware or virus
+- **uncommon**: Rarely downloaded, potentially risky
+- **dangerous_content**: Harmful content detected
+- **dangerous_host**: Downloaded from known malicious host
+- **potentially_unwanted**: PUP (Potentially Unwanted Program)
+
+All non-safe states show the "Danger" badge.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Review Sessions" icon="eye" href="/dashboard/visibility">
+    See which sessions initiated downloads
+  </Card>
+  
+  <Card title="Check Domains" icon="globe" href="/dashboard/domains">
+    Review domains where downloads originated
+  </Card>
+</CardGroup>

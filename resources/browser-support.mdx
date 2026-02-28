@@ -1,0 +1,270 @@
+---
+title: 'Browser Support'
+description: 'Supported browsers and version requirements'
+icon: 'browser'
+---
+
+## Supported Browsers
+
+ContextFort is currently available for **Google Chrome** and **Chromium-based browsers** that support Chrome extensions.
+
+<CardGroup cols={2}>
+  <Card title="Google Chrome" icon="chrome" color="#4285f4">
+    **Minimum Version:** 134  
+    **Status:** ✅ Fully Supported
+  </Card>
+  
+  <Card title="Microsoft Edge" icon="edge" color="#0078d7">
+    **Minimum Version:** Chromium 134  
+    **Status:** ✅ Compatible*
+  </Card>
+  
+  <Card title="Brave Browser" icon="shield-halved" color="#fb542b">
+    **Minimum Version:** Based on Chrome 134  
+    **Status:** ✅ Compatible*
+  </Card>
+  
+  <Card title="Arc Browser" icon="compass" color="#7c3aed">
+    **Minimum Version:** Based on Chrome 134  
+    **Status:** ✅ Compatible*
+  </Card>
+</CardGroup>
+
+<Note>
+*While ContextFort should work on Chromium-based browsers, official testing and support is provided for Google Chrome only. Some features may behave differently on other browsers.
+</Note>
+
+## Version Requirements
+
+### Minimum Chrome Version: 134
+
+<Warning>
+ContextFort requires **Chrome 134 or higher**. The extension will not install on older versions.
+</Warning>
+
+This requirement exists because ContextFort relies on modern Chrome APIs introduced in recent versions:
+
+<AccordionGroup>
+  <Accordion title="Tab Groups API" icon="layer-group">
+    **Required for:** Session organization and agent tracking
+    
+    ContextFort uses tab groups to identify when agents are active. The `chrome.tabGroups` API allows the extension to:
+    - Monitor tab group creation and updates
+    - Detect emoji changes in group titles (⌛ → ✅)
+    - Associate sessions with specific tab groups
+    - Automatically end sessions when groups are removed
+    
+    **Minimum Version:** Chrome 89 (but enhanced features require Chrome 134)
+  </Accordion>
+  
+  <Accordion title="Declarative Net Request" icon="filter">
+    **Required for:** High-performance URL blocking
+    
+    The `chrome.declarativeNetRequest` API enables governance rules:
+    - Block URLs with query parameters
+    - Block clickable links for agent browsing restrictions
+    - Dynamic rule updates without page reloads
+    - Better performance than traditional `webRequest` blocking
+    
+    **Minimum Version:** Chrome 84 (stable API in Chrome 134)
+  </Accordion>
+  
+  <Accordion title="Service Workers (Manifest V3)" icon="gear">
+    **Required for:** Background script execution
+    
+    ContextFort uses Manifest V3, which replaces persistent background pages with service workers:
+    - More efficient resource usage
+    - Better security model
+    - Required for all new Chrome extensions
+    - Event-driven architecture
+    
+    **Minimum Version:** Chrome 88 (required in Chrome 127+)
+  </Accordion>
+  
+  <Accordion title="Cookie Partitioning" icon="cookie">
+    **Required for:** Advanced session isolation
+    
+    Modern cookie management APIs enable ContextFort's session isolation:
+    - Capture cookies by domain and subdomain
+    - Store cookie snapshots for human/agent switching
+    - Handle secure and httpOnly cookies
+    - Support for SameSite attributes
+    
+    **Minimum Version:** Chrome 118 (full support in Chrome 134)
+  </Accordion>
+  
+  <Accordion title="Scripting API" icon="code">
+    **Required for:** Dynamic code injection
+    
+    The `chrome.scripting` API allows ContextFort to:
+    - Execute scripts to interact with agent stop buttons
+    - Inject content scripts at specific timings
+    - Better security than older `tabs.executeScript`
+    
+    **Minimum Version:** Chrome 88 (enhanced in Chrome 134)
+  </Accordion>
+</AccordionGroup>
+
+## Checking Your Chrome Version
+
+<Steps>
+  <Step title="Open Chrome Settings">
+    Click the three-dot menu in the top-right corner of Chrome
+  </Step>
+  
+  <Step title="Navigate to About">
+    Go to **Help** → **About Google Chrome**
+  </Step>
+  
+  <Step title="View Version">
+    Your version number will be displayed (e.g., "Version 134.0.6998.70")
+  </Step>
+  
+  <Step title="Update if Needed">
+    If your version is below 134, Chrome will automatically check for updates. Click **Relaunch** to complete the update.
+  </Step>
+</Steps>
+
+## Firefox Support
+
+<Warning>
+**Firefox is NOT currently supported.** ContextFort is built specifically for Chrome's extension APIs.
+</Warning>
+
+Firefox compatibility would require significant changes:
+
+- **Tab Groups** - Firefox does not have a native Tab Groups API
+- **Manifest V3** - Firefox has partial MV3 support with different behavior
+- **Cookies API** - Different cookie management implementation
+- **WebExtensions** - While similar, not identical to Chrome's API
+
+There are currently no plans to support Firefox, but community contributions are welcome.
+
+## Safari Support
+
+<Warning>
+**Safari is NOT currently supported.** Safari uses a different extension architecture.
+</Warning>
+
+Safari extensions require:
+- Xcode and Safari Web Extensions conversion
+- Different cookie and storage APIs
+- App Store distribution
+- macOS/iOS specific considerations
+
+There are currently no plans to support Safari.
+
+## Operating System Compatibility
+
+ContextFort works on all operating systems that support Chrome 134+:
+
+<Tabs>
+  <Tab title="Windows">
+    **Supported Versions:**
+    - Windows 10 (version 1809 or later)
+    - Windows 11 (all versions)
+    
+    **Installation:**
+    Standard Chrome Web Store installation
+  </Tab>
+  
+  <Tab title="macOS">
+    **Supported Versions:**
+    - macOS 11 (Big Sur) or later
+    - Apple Silicon and Intel both supported
+    
+    **Installation:**
+    Standard Chrome Web Store installation
+    
+    <Note>
+    Chrome must be installed separately - Safari cannot run Chrome extensions.
+    </Note>
+  </Tab>
+  
+  <Tab title="Linux">
+    **Supported Distributions:**
+    - Ubuntu 20.04+
+    - Debian 10+
+    - Fedora 36+
+    - Other distros with Chrome 134+ available
+    
+    **Installation:**
+    Chrome Web Store (requires Google Chrome, not Chromium package)
+  </Tab>
+  
+  <Tab title="Chrome OS">
+    **Supported Versions:**
+    - Chrome OS 134 or later
+    - All device types (laptops, tablets, desktops)
+    
+    **Installation:**
+    Standard Chrome Web Store installation
+  </Tab>
+</Tabs>
+
+## Feature Compatibility Matrix
+
+| Feature | Chrome 134+ | Edge | Brave | Arc | Firefox | Safari |
+|---------|-------------|------|-------|-----|---------|--------|
+| Agent Detection | ✅ | ✅* | ✅* | ✅* | ❌ | ❌ |
+| Session Isolation | ✅ | ✅* | ✅* | ✅* | ❌ | ❌ |
+| Screenshot Capture | ✅ | ✅* | ✅* | ✅* | ❌ | ❌ |
+| URL Blocking | ✅ | ✅* | ⚠️** | ✅* | ❌ | ❌ |
+| Action Blocking | ✅ | ✅* | ✅* | ✅* | ❌ | ❌ |
+| Dashboard | ✅ | ✅* | ✅* | ✅* | ❌ | ❌ |
+
+<Info>
+**Legend:**
+- ✅ = Fully Supported
+- ✅* = Compatible but not officially tested
+- ⚠️** = May require additional permissions in Brave's shield settings
+- ❌ = Not Supported
+</Info>
+
+## Known Browser-Specific Issues
+
+### Brave Browser
+
+<Warning>
+Brave's aggressive privacy shields may interfere with ContextFort's functionality.
+</Warning>
+
+**If features aren't working:**
+1. Click the Brave shield icon in the address bar
+2. Disable "Block Scripts" for the problematic site
+3. Reload the page
+
+### Arc Browser
+
+<Info>
+Arc's custom tab management may affect session tracking. If you experience issues, ensure agent tabs are in a standard Chrome tab group, not Arc's native "Spaces."
+</Info>
+
+### Edge Browser
+
+<Note>
+Edge users must install from the Chrome Web Store, not the Edge Add-ons store. The extension is not currently published to the Edge store.
+</Note>
+
+## Update Policy
+
+ContextFort follows Chrome's rapid release cycle:
+
+- **Minimum version** will be updated periodically to leverage new Chrome features
+- Users will be notified before breaking changes
+- Extension auto-updates when new versions are published
+- Backward compatibility maintained for at least 2 major Chrome versions when possible
+
+## Reporting Compatibility Issues
+
+If you encounter browser-specific issues:
+
+1. Check your Chrome version meets the minimum requirement (134+)
+2. Verify the issue persists after disabling other extensions
+3. Report the issue on [GitHub Issues](https://github.com/yourusername/contextfort/issues)
+
+Include:
+- Browser name and version
+- Operating system
+- Steps to reproduce
+- Console errors (F12 → Console tab)

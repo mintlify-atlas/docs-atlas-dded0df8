@@ -1,0 +1,261 @@
+---
+title: Security Policy
+description: Security features, vulnerability reporting, and security practices
+icon: shield-halved
+---
+
+## Reporting Security Vulnerabilities
+
+<Warning>
+**Please report security vulnerabilities privately.**
+
+**Do NOT open public issues for security vulnerabilities.**
+</Warning>
+
+<CardGroup cols={2}>
+  <Card title="Email" icon="envelope">
+    security@contextfort.ai
+  </Card>
+  <Card title="GitHub" icon="github">
+    Use [Private Vulnerability Reporting](https://github.com/ContextFort-AI/ContextFort/security/advisories/new)
+  </Card>
+</CardGroup>
+
+### What to Include
+
+<Accordion title="Vulnerability Report Details">
+  - Description of the vulnerability
+  - Steps to reproduce
+  - Potential impact
+  - Suggested fix (if any)
+</Accordion>
+
+---
+
+## Response Timeline
+
+<Steps>
+  <Step title="Initial Response">
+    Within 48 hours of report
+  </Step>
+  <Step title="Status Update">
+    Within 5 business days
+  </Step>
+  <Step title="Fix Timeline">
+    Based on severity:
+    - **Critical:** 1-3 days
+    - **High:** 1 week
+    - **Medium:** 2 weeks
+    - **Low:** 1 month
+  </Step>
+</Steps>
+
+---
+
+## Supported Versions
+
+| Version | Supported          |
+| ------- | ------------------ |
+| 1.0.x   | ✅ Yes             |
+| < 1.0   | ❌ No              |
+
+---
+
+## Security Update Process
+
+<Steps>
+  <Step title="Vulnerability Reported">
+    Via email or private GitHub report
+  </Step>
+  <Step title="Assessment">
+    Security team evaluates severity and impact
+  </Step>
+  <Step title="Fix Development">
+    Patch developed and tested
+  </Step>
+  <Step title="Release">
+    Security update pushed to Chrome Web Store
+  </Step>
+  <Step title="Disclosure">
+    Public disclosure after fix is deployed (coordinated disclosure)
+  </Step>
+</Steps>
+
+---
+
+## Security Features
+
+### Current Implementation
+
+<Note>
+ContextFort is designed with **security-first architecture** and **local-first processing**.
+</Note>
+
+<CardGroup cols={2}>
+  <Card title="Local Storage Only" icon="hard-drive">
+    No data transmitted to external servers
+  </Card>
+  <Card title="No Cloud Dependencies" icon="cloud-slash">
+    All processing happens in-browser
+  </Card>
+  <Card title="Content Security Policy" icon="shield">
+    Strict CSP prevents XSS attacks
+  </Card>
+  <Card title="Minimal Permissions" icon="lock">
+    Only required permissions requested
+  </Card>
+  <Card title="Open Source" icon="code">
+    Full code audit available on GitHub
+  </Card>
+  <Card title="Manifest V3" icon="check">
+    Latest Chrome extension security standards
+  </Card>
+</CardGroup>
+
+### Data Security
+
+<Tabs>
+  <Tab title="Screenshots">
+    - Stored locally in Chrome storage
+    - Encrypted at rest by Chrome
+    - Never transmitted externally
+  </Tab>
+  <Tab title="Sessions">
+    - Stored locally, no transmission
+    - Full user control over retention
+    - Automatic deletion on uninstall
+  </Tab>
+  <Tab title="Rules">
+    - Stored locally in Chrome storage
+    - User-configured only
+    - No default tracking
+  </Tab>
+  <Tab title="Analytics">
+    - Optional PostHog (can be disabled)
+    - No PII transmitted
+    - Event names and timestamps only
+  </Tab>
+</Tabs>
+
+---
+
+## Third Party Dependencies
+
+### Runtime Dependencies
+
+<Accordion title="PostHog Analytics">
+  - **Purpose:** Optional usage analytics
+  - **Can be disabled:** Yes, with one line change
+  - **Data transmitted:** Event names and timestamps only (no PII)
+  - **Security:** SOC2 compliant vendor
+</Accordion>
+
+### Security Scanning
+
+<CardGroup cols={3}>
+  <Card title="Dependabot" icon="robot">
+    Automated dependency vulnerability scanning
+  </Card>
+  <Card title="Regular Audits" icon="magnifying-glass">
+    Security audits of all dependencies
+  </Card>
+  <Card title="Prompt Updates" icon="bolt">
+    Quick response to known vulnerabilities
+  </Card>
+</CardGroup>
+
+---
+
+## Compliance
+
+### Current Status
+
+<Info>
+See the [Compliance](/security/compliance) page for detailed roadmap.
+</Info>
+
+| Standard | Status | Notes |
+|----------|--------|-------|
+| **GDPR** | ✅ Compliant | Data processing happens locally, no data transmission |
+| **CCPA** | ✅ Compliant | No sale of personal information |
+| **HIPAA** | ✅ Compliant | No PHI transmission, local storage only |
+| **SOC2** | 🔄 In Progress | Q2 2025 (for enterprise features) |
+| **ISO 27001** | 📅 Planned | Q3 2025 (for enterprise features) |
+
+---
+
+## Code Security
+
+### Repository Security
+
+<Tabs>
+  <Tab title="Branch Protection">
+    - Protected main branch
+    - Pull request reviews required
+    - Status checks must pass
+  </Tab>
+  <Tab title="Automated Scanning">
+    - GitHub Dependabot
+    - Security vulnerability alerts
+    - Code scanning with CodeQL
+  </Tab>
+  <Tab title="Commit Security">
+    - Signed commits recommended
+    - Two-factor authentication required
+    - Audit trail maintained
+  </Tab>
+</Tabs>
+
+### Extension Security
+
+<CardGroup cols={2}>
+  <Card title="Manifest V3" icon="file-contract">
+    Latest Chrome extension security standard
+  </Card>
+  <Card title="No eval()" icon="ban">
+    No dynamic code execution
+  </Card>
+  <Card title="Strict CSP" icon="shield-check">
+    Content Security Policy enforced
+  </Card>
+  <Card title="Web Store Review" icon="store">
+    Chrome Web Store security review (pending)
+  </Card>
+</CardGroup>
+
+---
+
+## Security Best Practices
+
+<Warning>
+**For Users:**
+- Clear stored data regularly to minimize PII exposure
+- Review blocking rules to prevent unauthorized access
+- Keep extension updated to latest version
+- Disable analytics if handling sensitive data
+</Warning>
+
+<Note>
+**For Developers:**
+- Follow secure coding practices
+- Review security policy before contributing
+- Report vulnerabilities privately
+- Sign commits when possible
+</Note>
+
+---
+
+## Contact
+
+For security concerns:
+
+<CardGroup cols={2}>
+  <Card title="Email" icon="envelope">
+    security@contextfort.ai
+  </Card>
+  <Card title="GitHub" icon="github">
+    [@ContextFort-AI](https://github.com/ContextFort-AI/ContextFort)
+  </Card>
+</CardGroup>
+
+For general questions, see the [README](https://github.com/ContextFort-AI/ContextFort/blob/main/README.md).

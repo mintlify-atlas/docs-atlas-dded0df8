@@ -1,0 +1,198 @@
+---
+title: Visibility
+description: Monitor agent sessions with screenshot captures, event tracking, and detailed activity timelines
+---
+
+The Visibility page displays all agent sessions with captured screenshots, allowing you to review exactly what actions the agent took during each browsing session.
+
+## Overview
+
+Each session shows:
+- **Screenshot preview** - Rotating carousel of captured events
+- **Event type** - The action that triggered the capture (click, input, scroll, etc.)
+- **URL and title** - The page where the session occurred
+- **Timestamp** - When the session started
+- **Capture count** - Number of screenshots in the session
+
+<Info>
+Screenshots are captured automatically based on agent activity: clicks, text input, navigation, and significant DOM changes.
+</Info>
+
+## Session Table
+
+The main table displays sessions grouped by activity. Click any row to expand and view all screenshots for that session.
+
+### Table Columns
+
+| Column | Description |
+|--------|-------------|
+| **Preview** | Rotating screenshot preview (changes every 2 seconds) |
+| **Event** | Action type with details (element clicked, input value, etc.) |
+| **URL** | Page title and URL |
+| **Time** | Session start date and time |
+| **Captures** | Total number of screenshots |
+| **Actions** | Expand/collapse button |
+
+## Event Types
+
+Screenshots are captured for these event types:
+
+<CardGroup cols={2}>
+  <Card title="Click Events" icon="mouse-pointer">
+    Single clicks, double clicks, and right-clicks on elements
+  </Card>
+  
+  <Card title="Text Input" icon="keyboard">
+    Text entered into form fields (values debounced)
+  </Card>
+  
+  <Card title="Navigation" icon="arrow-up-down">
+    Page scrolling and navigation actions
+  </Card>
+  
+  <Card title="DOM Changes" icon="sparkles">
+    Significant page updates detected by agent
+  </Card>
+  
+  <Card title="Page Read" icon="book-open">
+    Agent reading page content (no screenshot, just metadata)
+  </Card>
+  
+  <Card title="Suspicious Activity" icon="alert-triangle">
+    Clicks flagged by security detection
+  </Card>
+</CardGroup>
+
+## Reviewing a Session
+
+<Steps>
+  <Step title="Locate the session">
+    Sessions are sorted chronologically. Use the search/filter if needed.
+  </Step>
+  
+  <Step title="Expand the session">
+    Click anywhere on the session row to expand and view all screenshots.
+  </Step>
+  
+  <Step title="Review screenshots">
+    Expanded view shows:
+    - **All screenshots** in chronological order
+    - **Event details** for each capture (element clicked, input values, coordinates)
+    - **Timestamps** for each event
+    - **Full-size image** previews
+  </Step>
+  
+  <Step title="Investigate events">
+    Hover over screenshots to see details:
+    - Element tags and classes for clicks
+    - Input values for form fields
+    - Click coordinates
+    - POST request data (if applicable)
+  </Step>
+</Steps>
+
+## Session Linking
+
+When viewing rule instances or domain details, you can click "View Session" to jump directly to that session in the Visibility page.
+
+```
+/dashboard/visibility?session=123
+```
+
+The session will auto-expand and scroll into view.
+
+## Screenshot Details
+
+### Click Events
+
+For click events, the screenshot shows:
+- **Element information**: Tag, ID, class name, text content
+- **Click coordinates**: X/Y position on the page
+- **Action type**: Single click, double click, or right-click
+
+### Input Events
+
+For text input, the dashboard displays:
+- **Input values**: All text entered during the debounce period
+- **Field information**: Input element details
+- **Value history**: Multiple values if typing was captured
+
+<Tip>
+Input values are debounced and collected over 500ms to avoid capturing every keystroke.
+</Tip>
+
+### Page Read Events
+
+For page reading:
+- **No screenshot** is captured (reduces storage)
+- **Page title and URL** are displayed instead
+- **Book icon** indicates this was a read action
+
+## Empty States
+
+### No Sessions Found
+
+If you see "No sessions found":
+- No screenshots have been captured yet
+- The agent hasn't performed any monitored actions
+- Sessions may have been cleared from storage
+
+### No Preview Available
+
+If a session shows "No preview":
+- The screenshot data may not have loaded
+- This was a page_read event (shows title/URL instead)
+- The image data was cleared from storage
+
+## Refreshing Data
+
+Click the **Refresh** button to reload sessions from Chrome storage:
+
+- Sessions are loaded on page mount
+- Data doesn't auto-refresh (manual refresh required)
+- Refresh preserves expanded session state
+
+<Info>
+The first session in the list is auto-expanded on page load for quick review.
+</Info>
+
+## Best Practices
+
+<Steps>
+  <Step title="Regular reviews">
+    Check the Visibility page regularly to understand agent behavior patterns
+  </Step>
+  
+  <Step title="Investigate suspicious activity">
+    Look for unexpected clicks, navigation, or input events
+  </Step>
+  
+  <Step title="Correlate with rules">
+    Cross-reference with the Instances page to see when rules blocked actions
+  </Step>
+  
+  <Step title="Monitor domain access">
+    Use session data to verify which domains the agent visited
+  </Step>
+</Steps>
+
+## Technical Details
+
+The Visibility page:
+- Loads data from `chrome.storage.local` (keys: `sessions`, `screenshots`)
+- Deduplicates sessions by ID
+- Rotates screenshot previews every 2 seconds
+- Uses TanStack Table for efficient rendering
+- Supports URL parameters for direct session linking
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="View Domains" icon="globe" href="/dashboard/domains">
+    See which domains were visited during sessions
+  </Card>
+  
+  <Card title="Check Rule Instances" icon="history" href="/dashboard/instances">
+    Review when governance rules were enforced
+  </Card>
+</CardGroup>

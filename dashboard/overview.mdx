@@ -1,0 +1,107 @@
+---
+title: Dashboard Overview
+description: Navigate the ContextFort dashboard to monitor agent sessions, manage security policies, and review activity
+---
+
+The ContextFort dashboard provides a comprehensive interface for monitoring AI agent activity, managing security policies, and reviewing captured sessions. All data is stored locally in your browser using Chrome storage.
+
+## Dashboard Pages
+
+The dashboard is organized into several key sections:
+
+<CardGroup cols={2}>
+  <Card title="Visibility" icon="eye" href="/dashboard/visibility">
+    Review agent sessions with screenshot captures and activity timeline
+  </Card>
+  
+  <Card title="Instances" icon="history">
+    Track when governance rules were applied and blocked actions
+  </Card>
+  
+  <Card title="Domains" icon="globe" href="/dashboard/domains">
+    Manage visited domains and configure access controls
+  </Card>
+  
+  <Card title="Credentials" icon="key" href="/dashboard/credentials">
+    Grant time-limited write access to specific domains
+  </Card>
+  
+  <Card title="Rules" icon="shield" href="/dashboard/rules">
+    Configure governance policies to control agent behavior
+  </Card>
+  
+  <Card title="Downloads" icon="download" href="/dashboard/downloads">
+    Monitor all file downloads across agent sessions
+  </Card>
+</CardGroup>
+
+## Key Metrics
+
+The home page displays analytics about your session activity:
+
+- **Total Sessions** - All recorded agent sessions
+- **Active Sessions** - Currently running sessions
+- **Total Screenshots** - All captured events across sessions
+- **Sessions with Activity** - Sessions that have screenshot captures
+
+<Info>
+The dashboard auto-refreshes data from Chrome storage. For real-time updates on specific pages, use the Refresh button.
+</Info>
+
+## Navigation
+
+Access the dashboard by:
+
+1. Clicking the ContextFort extension icon in your browser toolbar
+2. Selecting "Open Dashboard" from the popup menu
+3. Or navigate directly to the dashboard URL when the extension is active
+
+## Common Workflows
+
+<Steps>
+  <Step title="Review a Session">
+    Go to **Visibility** → Click on a session row to expand → Review screenshots and events
+  </Step>
+  
+  <Step title="Block a Domain">
+    Go to **Domains** → Find the domain → Select block mode (visiting/leaving/both)
+  </Step>
+  
+  <Step title="Grant Domain Access">
+    Go to **Credentials** → Enter domain → Select duration → Grant access
+  </Step>
+  
+  <Step title="Enable Governance Rule">
+    Go to **Rules** → Find the rule → Toggle the switch to enable
+  </Step>
+  
+  <Step title="Export Session Data">
+    Go to **Downloads** → Review download history → Filter by category or danger status
+  </Step>
+</Steps>
+
+## Data Storage
+
+<Tip>
+All dashboard data is stored locally in Chrome storage and persists across browser sessions. No data is sent to external servers.
+</Tip>
+
+The dashboard reads from:
+- `sessions` - Session metadata and lifecycle
+- `screenshots` - Captured screenshots and event details  
+- `governanceRules` - Rule configurations
+- `governanceInstances` - Rule enforcement history
+- `urlBlockingRules` - Domain blocking configurations
+- `downloadRequests` - File download tracking
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Monitor Sessions" icon="eye" href="/dashboard/visibility">
+    Learn how to review agent activity and screenshots
+  </Card>
+  
+  <Card title="Configure Rules" icon="shield" href="/dashboard/rules">
+    Set up governance policies for agent behavior
+  </Card>
+</CardGroup>

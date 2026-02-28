@@ -1,0 +1,258 @@
+---
+title: Analytics Configuration
+description: Configure PostHog analytics tracking for extension usage, agent sessions, and blocking events
+---
+
+ContextFort uses PostHog for analytics to track extension usage, agent sessions, and security events. Analytics can be completely disabled with a single configuration change.
+
+## Quick Disable
+
+To disable all analytics tracking, change the `ENABLE_POSTHOG` flag in the background script:
+
+```javascript background.js:2
+const ENABLE_POSTHOG = false;  // Set to false to disable
+```
+
+When set to `false`, all tracking stops immediately. No other changes are needed.
+
+## Configuration Flag
+
+The analytics system is controlled by a feature flag at the top of the background script:
+
+```javascript background.js:1-4
+// ============================================================================
+const ENABLE_POSTHOG = true;
+const ENABLE_AUTH = false;
+// ============================================================================
+```
+
+<Note>
+This flag must be changed before building the extension. After changing, run `./build-all.sh` to rebuild.
+</Note>
+
+## Initialization
+
+PostHog is conditionally initialized based on the flag:
+
+```javascript background.js:9-14
+// POSTHOG
+// ============================================================================
+import { initPostHog, trackEvent, identifyUser } from './posthog-config.js';
+if (ENABLE_POSTHOG) {
+  initPostHog();
+}
+```
+
+## Wrapper Functions
+
+All tracking calls use wrapper functions that check the feature flag:
+
+### Safe Track Event
+
+```javascript background.js:16-21
+function safeTrackEvent(eventName, properties) {
+  if (ENABLE_POSTHOG) {
+    trackEvent(eventName, properties);
+  }
+}
+```
+
+### Safe Identify User
+
+```javascript background.js:23-27
+function safeIdentifyUser(userId, userProperties) {
+  if (ENABLE_POSTHOG) {
+    identifyUser(userId, userProperties);
+  }
+}
+```
+
+<Warning>
+Always use `safeTrackEvent()` and `safeIdentifyUser()` instead of calling PostHog directly. This ensures tracking respects the feature flag.
+</Warning>
+
+## Events Tracked
+
+When analytics is enabled, the following events are tracked:
+
+### Extension Lifecycle
+
+**Extension Installed:**
+```javascript background.js:33-37
+chrome.runtime.onInstalled.addListener((details) => {
+  if (details.reason === 'install') {
+    safeTrackEvent('extension_installed', {
+      version: chrome.runtime.getManifest().version
+    });
+  }
+});
+```
+
+**Extension Updated:**
+```javascript background.js:38-42
+else if (details.reason === 'update') {
+  safeTrackEvent('extension_updated', {
+    version: chrome.runtime.getManifest().version,
+    previousVersion: details.previousVersion
+  });
+}
+```
+
+**Extension Started:**
+```javascript background.js:46-48
+safeTrackEvent('extension_started', {
+  version: chrome.runtime.getManifest().version
+});
+```
+
+### Agent Activity
+
+Agent detection, navigation blocking, and action blocking events are tracked to help understand how security rules are being used.
+
+## Data Collected
+
+When analytics is enabled, PostHog collects:
+
+1. **Session Events** - When agent mode starts/stops
+2. **Blocking Events** - When navigation or actions are blocked  
+3. **Rule Changes** - When users update blocking/governance rules
+4. **Extension Lifecycle** - Install, update, startup events
+5. **User Identification** - Email (only if authentication is enabled)
+
+<Note>
+No personal browsing data is collected. Only metadata about agent sessions and rule usage is tracked.
+</Note>
+
+## PostHog Configuration
+
+The PostHog configuration is stored in a separate file:
+
+```javascript posthog-config.js
+import { initPostHog, trackEvent, identifyUser } from './posthog-config.js';
+```
+
+This file contains:
+- PostHog API host: `https://us.i.posthog.com`
+- PostHog initialization settings
+- Event tracking functions
+- User identification functions
+
+## Permissions
+
+The extension's Content Security Policy includes PostHog:
+
+```json manifest.json:51
+"connect-src 'self' https://*.posthog.com"
+```
+
+If you disable analytics, you can optionally remove this CSP entry.
+
+## Complete Removal (Optional)
+
+If you want to completely remove PostHog from the codebase:
+
+<Steps>
+  <Step title="Set Feature Flag">
+    Change `ENABLE_POSTHOG = false` in `background.js:2`
+  </Step>
+  
+  <Step title="Delete Config File">
+    Remove `chrome-extension/posthog-config.js`
+  </Step>
+  
+  <Step title="Remove Import">
+    Delete the PostHog import statement from `background.js:10`
+  </Step>
+  
+  <Step title="Remove CSP Entry">
+    Remove `https://*.posthog.com` from `manifest.json` Content Security Policy
+  </Step>
+  
+  <Step title="Remove Dependency">
+    Remove `posthog-js` from `package.json` dependencies
+  </Step>
+  
+  <Step title="Rebuild Extension">
+    Run `./build-all.sh` to rebuild the extension
+  </Step>
+</Steps>
+
+<Note>
+Just setting `ENABLE_POSTHOG = false` is sufficient to disable all tracking. Complete removal is optional.
+</Note>
+
+## Privacy Considerations
+
+### What is NOT Tracked
+
+- Specific URLs visited during agent sessions
+- Page content or screenshots
+- Personal data from web pages
+- Browsing history
+- Cookies or authentication tokens
+
+### What IS Tracked
+
+- Extension version numbers
+- Number of agent sessions started/stopped
+- Number of blocking rules configured
+- Types of blocking events (URL, action, governance)
+- User email (only if authentication is enabled)
+
+### Data Storage
+
+- Data is stored on PostHog's servers (US region)
+- PostHog is self-hosted analytics (not Google Analytics)
+- No third-party cookies are used
+- Users can disable analytics with one line change
+
+## Testing Analytics
+
+To test that analytics is properly disabled:
+
+<Steps>
+  <Step title="Set Flag to False">
+    Change `ENABLE_POSTHOG = false` in background.js
+  </Step>
+  
+  <Step title="Rebuild Extension">
+    Run `./build-all.sh`
+  </Step>
+  
+  <Step title="Load Extension">
+    Load the rebuilt extension in Chrome
+  </Step>
+  
+  <Step title="Check Network Tab">
+    Open Chrome DevTools Network tab and verify no requests to `posthog.com`
+  </Step>
+  
+  <Step title="Trigger Events">
+    Start agent mode, create rules, etc. and verify still no PostHog requests
+  </Step>
+</Steps>
+
+## Environment-Specific Configuration
+
+You can use different analytics settings for development vs. production:
+
+```javascript
+const ENABLE_POSTHOG = process.env.NODE_ENV === 'production';
+```
+
+This enables analytics only in production builds.
+
+## Best Practices
+
+1. **Disclose to Users**: Include analytics disclosure in your privacy policy
+2. **Respect Privacy**: Only enable analytics if you need usage insights
+3. **Test Disabled State**: Verify the extension works properly with analytics off
+4. **Document Changes**: Keep notes on why analytics is enabled/disabled
+5. **Review Events**: Periodically review what events are being tracked
+
+## Related Documentation
+
+- [PostHog Documentation](https://posthog.com/docs) - Official PostHog docs
+- Source: `chrome-extension/background.js` - Feature flag location
+- Source: `chrome-extension/posthog-config.js` - PostHog initialization
+- Source: `POSTHOG.md` - Detailed PostHog implementation guide

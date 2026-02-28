@@ -1,0 +1,178 @@
+---
+title: Introduction
+description: Visibility & Controls for Browser Agents - Monitor AI agents, prevent unauthorized actions, and maintain security boundaries.
+---
+
+# Welcome to ContextFort
+
+ContextFort provides **visibility and controls for browser agents** like Claude, allowing you to monitor AI agent sessions, capture screenshots of agent actions, and enforce security policies to prevent unauthorized behavior.
+
+<Info>
+**Local-First Security**: All data is stored locally on your machine. No screenshots or session data are transmitted to external servers.
+</Info>
+
+## What is ContextFort?
+
+ContextFort is a Chrome extension that tracks AI browser agent activity in real-time. When agents like Claude operate in your browser, ContextFort:
+
+- **Captures screenshots** of every click, input, and navigation
+- **Tracks session data** including URLs visited and actions taken
+- **Enforces security policies** to block unauthorized agent actions
+- **Prevents context mixing** between sensitive domains
+- **Manages session isolation** with separate human and agent login profiles
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="Real-Time Monitoring" icon="eye">
+    Automatic screenshot capture of all agent interactions - clicks, inputs, and page navigations with detailed event metadata.
+  </Card>
+  
+  <Card title="Session Isolation" icon="shield">
+    Separate agent and human browser sessions with automatic cookie swapping to protect your personal accounts.
+  </Card>
+  
+  <Card title="Security Controls" icon="lock">
+    Block agent access to specific domains, URLs, or page elements. Prevent context mixing between sensitive websites.
+  </Card>
+  
+  <Card title="Local Storage Only" icon="hard-drive">
+    All screenshots and session data stored locally with Chrome's built-in encryption. No external transmission.
+  </Card>
+</CardGroup>
+
+## How It Works
+
+<Steps>
+  <Step title="Install Extension">
+    Add ContextFort to Chrome from the [Chrome Web Store](https://chromewebstore.google.com/detail/contextfort/jkocglijncodiiljpdnoiegfcgeadllg). No developer mode required.
+  </Step>
+  
+  <Step title="Enable Agent Mode">
+    When Claude or another agent starts operating, ContextFort detects the agent tab and begins monitoring automatically. The tab group shows a ⌛ emoji indicator.
+  </Step>
+  
+  <Step title="View Dashboard">
+    Access the ContextFort dashboard by clicking the extension icon. View live screenshots, session history, and agent activity.
+  </Step>
+  
+  <Step title="Configure Controls">
+    Set up security policies in the Controls section - block domains, prevent context mixing, or restrict specific actions.
+  </Step>
+</Steps>
+
+## Use Cases
+
+### Security Teams
+- Monitor AI agent behavior across the organization
+- Enforce policies preventing access to sensitive internal tools
+- Audit trail for compliance and incident investigation
+
+### Individual Users
+- Verify agents aren't accessing unintended websites
+- Keep agent sessions separate from personal accounts
+- Review agent actions to understand behavior
+
+### Developers
+- Debug agent workflows with visual step-by-step records
+- Test agent boundaries and security policies
+- Analyze agent decision-making patterns
+
+## Architecture
+
+ContextFort operates entirely within your browser:
+
+```mermaid
+graph LR
+    A[Browser Agent] --> B[Content Script]
+    B --> C[Background Service Worker]
+    C --> D[Chrome Storage]
+    D --> E[Dashboard]
+    E --> F[User]
+```
+
+- **Content Script**: Injected into web pages to detect agent activity
+- **Background Worker**: Captures screenshots and enforces blocking rules (chrome-extension/background.js:1-1414)
+- **Chrome Storage**: Local encrypted storage for sessions and screenshots
+- **Dashboard**: Visual interface for reviewing agent activity
+
+<Note>
+ContextFort requires Chrome version **134 or higher** due to modern extension API requirements.
+</Note>
+
+## Security & Privacy
+
+<CardGroup cols={2}>
+  <Card title="No External Servers" icon="server">
+    All data processing happens locally. ContextFort has no backend infrastructure.
+  </Card>
+  
+  <Card title="Encrypted at Rest" icon="lock">
+    Chrome encrypts extension storage using OS-level encryption. Your data is secure.
+  </Card>
+  
+  <Card title="No PII Transmission" icon="user-shield">
+    Screenshots may contain sensitive information, but they never leave your device.
+  </Card>
+  
+  <Card title="Open Source" icon="code">
+    Full source code available on [GitHub](https://github.com/ContextFort-AI/ContextFort) for security audits.
+  </Card>
+</CardGroup>
+
+### Optional Analytics
+
+ContextFort includes **optional** PostHog analytics for usage events (agent start/stop, rule changes). To disable:
+
+1. Locate `background.js` line 2
+2. Change `const ENABLE_POSTHOG = true;` to `false`
+3. No PII or screenshots are ever sent to analytics
+
+See [DATA_POLICY.md](https://github.com/ContextFort-AI/ContextFort/blob/main/DATA_POLICY.md) for complete details.
+
+## Quick Links
+
+<CardGroup cols={3}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Get started in 5 minutes
+  </Card>
+  
+  <Card title="Installation" icon="download" href="/installation">
+    Detailed install instructions
+  </Card>
+  
+  <Card title="Chrome Web Store" icon="chrome" href="https://chromewebstore.google.com/detail/contextfort/jkocglijncodiiljpdnoiegfcgeadllg">
+    Install now
+  </Card>
+</CardGroup>
+
+## Enterprise Readiness
+
+ContextFort is on the path to enterprise compliance:
+
+- 🔄 **SOC2 Type 2** compliance (Q2 2025)
+- 🔄 **ISO 27001** certification (Q3 2025)
+- 🔄 **GDPR** compliance documentation (Q2 2025)
+- 🔄 **Centralized dashboard** for enterprise deployment (Q3 2025)
+
+See [COMPLIANCE.md](https://github.com/ContextFort-AI/ContextFort/blob/main/COMPLIANCE.md) for the roadmap.
+
+## Support
+
+Need help?
+
+- **GitHub Issues**: [Report bugs or request features](https://github.com/ContextFort-AI/ContextFort/issues)
+- **Security Issues**: security@contextfort.ai
+- **General Questions**: Open a GitHub discussion
+
+<Warning>
+For security vulnerabilities, **do not** open public issues. Use [Private Vulnerability Reporting](https://github.com/ContextFort-AI/ContextFort/security/advisories/new) or email security@contextfort.ai.
+</Warning>
+
+## Next Steps
+
+Ready to get started?
+
+<Card title="Start with Quickstart" icon="bolt" href="/quickstart">
+  Follow our 5-minute guide to install ContextFort and monitor your first agent session.
+</Card>

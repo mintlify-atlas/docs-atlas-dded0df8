@@ -1,80 +1,290 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart
+description: Get ContextFort running in 5 minutes - from installation to monitoring your first agent session.
 ---
 
-## Get started in three steps
+# Quickstart Guide
 
-Get your documentation site running locally and make your first customization.
+This guide will take you from zero to monitoring your first AI agent session in under 5 minutes.
 
-### Step 1: Set up your local environment
+## Prerequisites
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+- **Chrome Browser**: Version 134 or higher
+- **AI Browser Agent**: Claude, or other agent that operates in browser tabs
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+ContextFort automatically detects when agents like Claude enter "agent mode" and begin operating in your browser.
 </Note>
+
+## Step 1: Install ContextFort
+
+<Steps>
+  <Step title="Open Chrome Web Store">
+    Navigate to the [ContextFort extension page](https://chromewebstore.google.com/detail/contextfort/jkocglijncodiiljpdnoiegfcgeadllg) in the Chrome Web Store.
+  </Step>
+  
+  <Step title="Add to Chrome">
+    Click **"Add to Chrome"** button.
+    
+    Chrome will prompt you to confirm permissions:
+    - Storage (for local screenshot and session data)
+    - Tabs (to detect agent activity)
+    - Web navigation (to track agent navigation)
+  </Step>
+  
+  <Step title="Confirm Installation">
+    Click **"Add extension"** to confirm. The ContextFort icon will appear in your Chrome toolbar.
+    
+    <Info>
+    **Pin the extension**: Click the puzzle piece icon in Chrome and pin ContextFort for easy access.
+    </Info>
+  </Step>
+</Steps>
+
+## Step 2: Start an Agent Session
+
+Now let's trigger agent monitoring:
+
+<Steps>
+  <Step title="Open Claude or Your Agent">
+    Navigate to your AI agent (e.g., claude.ai). Start a conversation.
+  </Step>
+  
+  <Step title="Enable Agent Mode">
+    Ask the agent to perform a browser task:
+    
+    ```
+    "Search Google for the latest news on AI safety"
+    ```
+    
+    When Claude enters agent mode, it will open a new tab with a tab group. The tab group title will show a ⌛ (hourglass) emoji.
+  </Step>
+  
+  <Step title="ContextFort Activates">
+    ContextFort automatically detects the agent tab group and begins monitoring:
+    
+    - Screenshots captured on every click and input
+    - URLs visited are tracked
+    - Session data is stored locally
+    
+    The background worker (chrome-extension/background.js:730-749) handles agent detection and session creation.
+  </Step>
+</Steps>
+
+<Warning>
+**First-Time Login Required**: If the agent tries to access a domain where you're logged in (like Gmail), ContextFort will prompt you to separate your human and agent sessions. See [Session Isolation](/features/session-isolation) for details.
+</Warning>
+
+## Step 3: View Your First Session
+
+<Steps>
+  <Step title="Open Dashboard">
+    Click the **ContextFort icon** in your Chrome toolbar. This opens the main dashboard.
+    
+    Alternatively, you can navigate directly to:
+    ```
+    chrome-extension://[extension-id]/dashboard/visibility/index.html
+    ```
+  </Step>
+  
+  <Step title="Navigate to Visibility">
+    The dashboard opens to the **Visibility** tab by default. Here you'll see:
+    
+    - Real-time screenshot feed
+    - Action timeline (clicks, inputs, navigations)
+    - URLs visited
+    - Session metadata (start time, duration)
+  </Step>
+  
+  <Step title="Explore Session Data">
+    Click on any screenshot to see details:
+    
+    - **Action Type**: Click, input, page_read
+    - **Element Details**: Tag name, class, ID
+    - **Timestamp**: When the action occurred
+    - **URL**: Page where action happened
+    
+    Example event data structure (chrome-extension/background.js:1029-1052):
+    ```javascript
+    {
+      id: 1740789123.456,
+      sessionId: 1740789000000,
+      tabId: 123,
+      url: "https://google.com/search?q=AI+safety",
+      title: "AI safety - Google Search",
+      reason: "agent_event",
+      timestamp: "2026-02-28T10:30:00.000Z",
+      eventType: "click",
+      eventDetails: {
+        element: { tag: "BUTTON", className: "search-btn" },
+        coordinates: { x: 450, y: 300 },
+        actionType: "click"
+      }
+    }
+    ```
+  </Step>
+</Steps>
+
+## Step 4: Stop Agent Session
+
+When the agent completes its task:
+
+<Steps>
+  <Step title="Agent Stops Naturally">
+    The agent will typically stop on its own. Claude changes the tab group emoji from ⌛ to ✅.
+  </Step>
+  
+  <Step title="ContextFort Ends Session">
+    ContextFort detects the emoji change (chrome-extension/background.js:632-640) and:
+    
+    - Swaps agent cookies back to your human session
+    - Ends the monitoring session
+    - Calculates session duration
+    - Keeps all screenshots and data in storage
+  </Step>
+  
+  <Step title="View Session History">
+    Navigate to **Sessions** tab in the dashboard to see:
+    
+    - All completed sessions
+    - Session duration
+    - Screenshot counts
+    - Status (active/ended)
+  </Step>
+</Steps>
+
+## What Just Happened?
+
+Here's what ContextFort did behind the scenes:
+
+1. **Agent Detection** (background.js:730-749)
+   - Content script detected agent activity via hourglass emoji
+   - Created new session with unique ID
+   - Started tracking tab group
+
+2. **Screenshot Capture** (background.js:1059-1083)
+   - Captured visible tab on every click event
+   - Stored screenshot as data URL in Chrome storage
+   - Linked screenshot to session ID
+
+3. **Session Management** (background.js:534-573)
+   - Tracked visited URLs for context mixing rules
+   - Maintained session state (active/ended)
+   - Calculated duration on session end
+
+4. **Cookie Isolation** (background.js:156-202)
+   - Swapped your human cookies for agent cookies
+   - Prevented agent from accessing your logged-in accounts
+   - Restored human cookies when session ended
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Configure Security Controls" icon="shield" href="/features/blocking-rules">
+    Set up rules to block agents from sensitive domains
+  </Card>
+  
+  <Card title="Understand Session Isolation" icon="user-lock" href="/features/session-isolation">
+    Learn how ContextFort separates human and agent sessions
+  </Card>
+  
+  <Card title="Export Session Data" icon="download" href="/dashboard/downloads">
+    Download screenshots and session logs for review
+  </Card>
+  
+  <Card title="Advanced Configuration" icon="gear" href="/configuration/governance-rules">
+    Customize ContextFort behavior and privacy settings
+  </Card>
+</CardGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="ContextFort didn't detect my agent">
+    Make sure:
+    - Agent opened a **tab group** with ⌛ emoji
+    - Extension has necessary permissions
+    - Chrome version is 134+
+    - Check Chrome DevTools console for errors
+  </Accordion>
+  
+  <Accordion title="No screenshots are appearing">
+    Possible causes:
+    - Agent didn't perform any actions (only page loads)
+    - Screenshot capture failed (check permissions)
+    - Storage quota exceeded (clear old sessions)
+    
+    Check storage usage:
+    ```javascript
+    chrome.storage.local.getBytesInUse(null, (bytes) => {
+      console.log('Storage used:', bytes, 'bytes');
+    });
+    ```
+  </Accordion>
+  
+  <Accordion title="Agent was blocked unexpectedly">
+    ContextFort may have enforced a security rule:
+    - Check **Controls > Blocking Rules** for active rules
+    - Look for context mixing violations (agent visited incompatible domains)
+    - Review in-page notifications for block reasons
+    
+    Blocking logic is in chrome-extension/background.js:1180-1239.
+  </Accordion>
+  
+  <Accordion title="Login notification keeps appearing">
+    This happens when the agent needs a separate login profile:
+    
+    1. Click **"OK, let me login"** in the notification
+    2. Log in with agent-specific credentials
+    3. Click **"I'm logged in"** to continue
+    
+    ContextFort will remember this profile for future sessions. See chrome-extension/background.js:896-906 for the login flow.
+  </Accordion>
+</AccordionGroup>
+
+## Quick Reference
+
+### Extension Permissions
+
+```json
+// chrome-extension/manifest.json:8-19
+"permissions": [
+  "storage",           // Store screenshots and sessions locally
+  "unlimitedStorage",  // No storage limits for screenshots
+  "tabs",              // Detect agent tabs
+  "tabGroups",         // Monitor tab group emojis
+  "webNavigation",     // Track agent navigations
+  "declarativeNetRequest", // Enforce blocking rules
+  "scripting",         // Inject content scripts
+  "cookies",           // Session isolation (swap cookies)
+  "contextMenus",      // Right-click menu options
+  "notifications"      // Login notifications
+]
+```
+
+### Keyboard Shortcuts
+
+| Shortcut | Action |
+|----------|--------|
+| `Ctrl+Shift+S` (Windows) | Snapshot current session |
+| `Cmd+Shift+S` (Mac) | Snapshot current session |
+
+<Info>
+Keyboard shortcut defined in chrome-extension/manifest.json:53-60.
+</Info>
+
+## Getting Help
+
+If you're stuck:
+
+1. Check the [FAQ](/resources/faq) for common issues
+2. Review [GitHub Issues](https://github.com/ContextFort-AI/ContextFort/issues) for known bugs
+3. Open a new issue with:
+   - Chrome version
+   - Agent type (Claude, etc.)
+   - Steps to reproduce
+   - Console errors (if any)
+
+<Card title="Ready to explore?" icon="compass" href="/dashboard/overview">
+  Learn about all ContextFort features and capabilities.
+</Card>

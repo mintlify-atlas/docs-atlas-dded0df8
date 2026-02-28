@@ -1,0 +1,568 @@
+---
+title: 'Screenshot Capture & Storage'
+description: 'Automatic screenshot capture of all agent interactions for audit and review'
+icon: 'camera'
+---
+
+## Overview
+
+ContextFort automatically captures screenshots of every agent interaction, creating a complete visual audit trail. Screenshots are captured in pairs (before/after) for most actions, providing clear evidence of what the agent saw and what changed.
+
+<Info>
+**Privacy Notice**: Screenshots may contain sensitive information (PII, PHI, financial data). All screenshots are stored locally on your machine and never transmitted externally.
+</Info>
+
+## When Screenshots are Captured
+
+### Action-Based Triggers
+
+<CardGroup cols={2}>
+  <Card title="Click Events" icon="hand-pointer">
+    **Before**: Immediate capture when agent clicks
+    **After**: 300ms delay to show result
+  </Card>
+  <Card title="Double Click" icon="hand-point-up">
+    **Before**: Immediate capture
+    **After**: 300ms delay
+  </Card>
+  <Card title="Right Click" icon="mouse-pointer">
+    **Before**: Immediate capture
+    **After**: 300ms delay
+  </Card>
+  <Card title="Input Events" icon="keyboard">
+    **Debounced**: 1 second after last keystroke
+    **After Only**: Shows final input value
+  </Card>
+</CardGroup>
+
+### Navigation Events
+
+<Note>
+**Page Navigation**: When agent navigates to a new URL, a "page_read" event is logged but **no screenshot** is captured (only metadata). This reduces storage usage while maintaining navigation history.
+</Note>
+
+## Screenshot Capture Implementation
+
+### Click Event Capture
+
+```javascript chrome-extension/background.js
+function onMessageScreenshotTrigger(message, tab) {
+  let activation = activeAgentTabs.get(tab.id);
+  if (!activation) return;
+
+  if (message.action === 'click') {
+    chrome.tabs.get(tab.id, (currentTab) => {
+      if (chrome.runtime.lastError || !currentTab) return;
+
+      // Capture BEFORE screenshot
+      chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' }, (dataUrl1) => {
+        if (chrome.runtime.lastError) return;
+
+        saveEventData(dataUrl1, false, currentTab.url, currentTab.title, null)
+          .then(actionId => {
+            // Wait 300ms for page to update
+            setTimeout(() => {
+              chrome.tabs.get(tab.id, (resultTab) => {
+                if (chrome.runtime.lastError || !resultTab) return;
+
+                // Capture AFTER screenshot
+                chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' }, (dataUrl2) => {
+                  if (chrome.runtime.lastError) return;
+                  saveEventData(dataUrl2, true, resultTab.url, resultTab.title, actionId);
+                });
+              });
+            }, 300);
+          });
+      });
+    });
+  }
+}
+```
+
+<Tabs>
+  <Tab title="Why 300ms delay?">
+    Most web interactions complete within 300ms:
+    - Button clicks trigger immediate UI changes
+    - Modal dialogs appear instantly
+    - Form validations show feedback quickly
+
+    300ms balances capturing the result without unnecessary delay.
+  </Tab>
+
+  <Tab title="What if page takes longer?">
+    If navigation or async loading takes longer than 300ms, the "after" screenshot may not show the final state. Future versions may implement adaptive delays based on network activity.
+  </Tab>
+</Tabs>
+
+### Input Event Capture (Debounced)
+
+```javascript chrome-extension/background.js
+const inputDebounceTimers = new Map();
+const INPUT_DEBOUNCE_MS = 1000;
+
+function onMessageScreenshotTrigger(message, tab) {
+  if (message.action === 'input') {
+    let debounceState = inputDebounceTimers.get(tab.id);
+
+    if (!debounceState) {
+      debounceState = { timer: null, inputs: [], tabInfo: null };
+      inputDebounceTimers.set(tab.id, debounceState);
+    }
+
+    // Clear existing timer
+    if (debounceState.timer) {
+      clearTimeout(debounceState.timer);
+    }
+
+    // Collect input value
+    debounceState.inputs.push({
+      element: message.element,
+      inputValue: message.inputValue,
+      timestamp: new Date().toISOString()
+    });
+
+    // Set new timer
+    debounceState.timer = setTimeout(() => {
+      const collectedInputs = debounceState.inputs;
+      const inputValues = collectedInputs.map(i => i.inputValue);
+      inputDebounceTimers.delete(tab.id);
+
+      chrome.tabs.get(tab.id, (currentTab) => {
+        if (chrome.runtime.lastError || !currentTab) return;
+
+        // Wait 500ms for rendering
+        setTimeout(() => {
+          chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' }, (dataUrl) => {
+            if (chrome.runtime.lastError) return;
+
+            // Save with ALL input values
+            const screenshotData = {
+              id: Date.now() + Math.random(),
+              sessionId: activation.sessionId,
+              tabId: tab.id,
+              url: currentTab.url,
+              title: currentTab.title,
+              reason: 'agent_event',
+              timestamp: new Date().toISOString(),
+              dataUrl: dataUrl,
+              eventType: 'input',
+              eventDetails: {
+                inputValues: inputValues, // Array of all input values
+                actionType: 'input_result'
+              }
+            };
+            queuedStorageWrite(screenshotData, activation);
+          });
+        }, 500);
+      });
+    }, INPUT_DEBOUNCE_MS);
+  }
+}
+```
+
+<AccordionGroup>
+  <Accordion title="Why debounce input events?">
+    Without debouncing, typing "Hello World" would trigger 11 screenshots (one per keystroke). Debouncing ensures only **one** screenshot is captured after typing is complete.
+
+    **Debounce Timer**: 1000ms (1 second)
+    **Additional Delay**: 500ms for rendering
+    **Total Delay**: 1.5 seconds after last keystroke
+  </Accordion>
+
+  <Accordion title="Why collect all input values?">
+    The `inputValues` array captures the full typing sequence:
+    ```javascript
+    inputValues: ["H", "He", "Hel", "Hell", "Hello", "Hello ", "Hello W", ...]
+    ```
+
+    This provides context for debugging agent behavior, showing the agent's typing process.
+  </Accordion>
+</AccordionGroup>
+
+## Screenshot Data Structure
+
+### Full Data Format
+
+```typescript
+interface Screenshot {
+  id: number;              // Timestamp + random for uniqueness
+  sessionId: number;       // References parent session
+  tabId: number;           // Chrome tab ID
+  url: string;             // Full URL at time of capture
+  title: string;           // Page title at time of capture
+  reason: string;          // "agent_event" or "page_read"
+  timestamp: string;       // ISO 8601 timestamp
+  dataUrl: string | null;  // Base64 PNG data URL
+  eventType: string;       // "click" | "input" | "page_read"
+  eventDetails: {
+    element: ElementMetadata | null;
+    coordinates: { x: number; y: number } | null;
+    inputValue: string | null;
+    inputValues?: string[];  // For debounced inputs
+    actionType: string;      // "click" | "input_result" | "page_read"
+    actionId?: number;       // Links before/after pairs
+  };
+}
+
+interface ElementMetadata {
+  tag: string;        // "BUTTON", "INPUT", "A", etc.
+  id: string | null;
+  className: string | null;
+  text: string | null;      // First 50 chars of textContent
+  type: string | null;      // "submit", "text", etc.
+  name: string | null;
+}
+```
+
+### Example: Click Event
+
+<Tabs>
+  <Tab title="Before Screenshot">
+    ```json
+    {
+      "id": 1709567890123.456,
+      "sessionId": 1709567800000,
+      "tabId": 1234,
+      "url": "https://app.example.com/dashboard",
+      "title": "Dashboard - Example App",
+      "reason": "agent_event",
+      "timestamp": "2025-02-28T12:34:50.123Z",
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANS...",
+      "eventType": "click",
+      "eventDetails": {
+        "element": {
+          "tag": "BUTTON",
+          "id": "submit-button",
+          "className": "btn btn-primary",
+          "text": "Submit Form",
+          "type": "submit",
+          "name": null
+        },
+        "coordinates": { "x": 450, "y": 300 },
+        "inputValue": null,
+        "actionType": "click"
+      }
+    }
+    ```
+  </Tab>
+
+  <Tab title="After Screenshot">
+    ```json
+    {
+      "id": 1709567890423.789,
+      "sessionId": 1709567800000,
+      "tabId": 1234,
+      "url": "https://app.example.com/success",
+      "title": "Success - Example App",
+      "reason": "agent_event",
+      "timestamp": "2025-02-28T12:34:50.423Z",
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANS...",
+      "eventType": "click",
+      "eventDetails": {
+        "element": null,
+        "coordinates": null,
+        "inputValue": null,
+        "actionType": "click_result",
+        "actionId": 1709567890123.456
+      }
+    }
+    ```
+
+    <Note>
+    The `actionId` field links the "after" screenshot to the "before" screenshot, allowing the UI to display them as a pair.
+    </Note>
+  </Tab>
+</Tabs>
+
+### Example: Input Event
+
+```json
+{
+  "id": 1709567900500.123,
+  "sessionId": 1709567800000,
+  "tabId": 1234,
+  "url": "https://mail.example.com/compose",
+  "title": "Compose Email - Mail",
+  "reason": "agent_event",
+  "timestamp": "2025-02-28T12:35:00.500Z",
+  "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANS...",
+  "eventType": "input",
+  "eventDetails": {
+    "element": null,
+    "coordinates": null,
+    "inputValue": null,
+    "inputValues": [
+      "H",
+      "He",
+      "Hel",
+      "Hell",
+      "Hello",
+      "Hello ",
+      "Hello W",
+      "Hello Wo",
+      "Hello Wor",
+      "Hello Worl",
+      "Hello World"
+    ],
+    "actionType": "input_result"
+  }
+}
+```
+
+### Example: Page Navigation
+
+```json
+{
+  "id": 1709567920000.456,
+  "sessionId": 1709567800000,
+  "tabId": 1234,
+  "url": "https://docs.example.com/guide",
+  "title": "User Guide - Docs",
+  "reason": "page_read",
+  "timestamp": "2025-02-28T12:35:20.000Z",
+  "dataUrl": null,
+  "eventType": "page_read",
+  "eventDetails": {
+    "element": null,
+    "coordinates": null,
+    "inputValue": null,
+    "actionType": "page_read"
+  }
+}
+```
+
+## Storage Management
+
+### Queued Storage Writes
+
+To prevent storage bottlenecks and race conditions, screenshot writes are queued:
+
+```javascript chrome-extension/background.js
+const storageWriteQueue = [];
+let isProcessingQueue = false;
+
+async function queuedStorageWrite(screenshotData, activation) {
+  return new Promise((resolve) => {
+    storageWriteQueue.push({ screenshotData, activation, resolve });
+    processStorageQueue();
+  });
+}
+
+async function processStorageQueue() {
+  if (isProcessingQueue || storageWriteQueue.length === 0) {
+    return;
+  }
+  isProcessingQueue = true;
+
+  while (storageWriteQueue.length > 0) {
+    const { screenshotData, activation, resolve } = storageWriteQueue.shift();
+    try {
+      const result = await chrome.storage.local.get(['screenshots', 'sessions']);
+      const screenshots = result.screenshots || [];
+      const allSessions = result.sessions || [];
+
+      screenshots.push(screenshotData);
+      if (screenshots.length > 100) {
+        screenshots.shift(); // FIFO - remove oldest
+      }
+
+      // Update session screenshot count
+      const sessionIndex = allSessions.findIndex(s => s.id === activation.sessionId);
+      if (sessionIndex !== -1) {
+        allSessions[sessionIndex].screenshotCount = 
+          (allSessions[sessionIndex].screenshotCount || 0) + 1;
+        const groupId = activation.groupId;
+        if (sessions.get(groupId)) {
+          sessions.get(groupId).screenshotCount = allSessions[sessionIndex].screenshotCount;
+        }
+      }
+
+      await chrome.storage.local.set({ screenshots: screenshots, sessions: allSessions });
+      resolve(screenshotData.id);
+    } catch (error) {
+      console.error('[ContextFort] ❌ Storage write failed:', error);
+      resolve(null);
+    }
+  }
+
+  isProcessingQueue = false;
+}
+```
+
+### Retention Policy
+
+<CardGroup cols={2}>
+  <Card title="Maximum Screenshots" icon="list-ol">
+    **100 screenshots** stored at any time
+  </Card>
+  <Card title="FIFO Queue" icon="arrow-right">
+    Oldest screenshots deleted when limit reached
+  </Card>
+  <Card title="No Expiration" icon="clock">
+    Screenshots never expire automatically
+  </Card>
+  <Card title="Manual Deletion" icon="trash">
+    User controls all retention via Dashboard or uninstall
+  </Card>
+</CardGroup>
+
+<Warning>
+**Storage Limits**: Chrome's local storage has a 10MB limit for extension data. 100 screenshots (each ~100-500KB) fit comfortably within this limit.
+</Warning>
+
+## Security & Privacy
+
+### What's in Screenshots
+
+<Tabs>
+  <Tab title="Sensitive Data">
+    Screenshots may contain:
+    - **PII**: Names, email addresses, phone numbers
+    - **PHI**: Medical records, health data
+    - **Financial**: Credit card numbers, bank balances
+    - **Credentials**: Visible passwords, API keys
+    - **Confidential**: Trade secrets, internal documents
+  </Tab>
+
+  <Tab title="Storage Security">
+    - **Local Only**: Never transmitted to external servers
+    - **Encrypted at Rest**: Chrome's built-in encryption
+    - **No Cloud Sync**: Not synced to Google account
+    - **No Third-Party Access**: Only your local machine
+  </Tab>
+
+  <Tab title="User Responsibility">
+    <Warning>
+    You are responsible for data on your local machine:
+    - Regular deletion of old screenshots
+    - Secure device encryption
+    - Access controls on your device
+    - Compliance with your organization's data policies
+    </Warning>
+  </Tab>
+</Tabs>
+
+### Data Deletion
+
+<Steps>
+  <Step title="Delete All Screenshots">
+    Uninstall ContextFort extension:
+    1. Go to `chrome://extensions/`
+    2. Find ContextFort
+    3. Click "Remove"
+    4. All local data deleted immediately
+  </Step>
+  <Step title="Clear Storage">
+    Keep extension but clear all data:
+    ```javascript
+    chrome.storage.local.clear(() => {
+      console.log('All ContextFort data deleted');
+    });
+    ```
+  </Step>
+  <Step title="Delete Specific Screenshots">
+    Via Dashboard (coming soon):
+    - View all screenshots
+    - Select individual screenshots to delete
+    - Bulk delete by session
+  </Step>
+</Steps>
+
+## Performance Optimization
+
+### Capture Optimization
+
+<AccordionGroup>
+  <Accordion title="PNG Format">
+    Screenshots use PNG format for lossless quality:
+    ```javascript
+    chrome.tabs.captureVisibleTab(windowId, { format: 'png' }, callback);
+    ```
+
+    **Alternatives considered**:
+    - JPEG: Lossy compression, not suitable for text-heavy screenshots
+    - WebP: Better compression but lower browser support
+  </Accordion>
+
+  <Accordion title="Device Pixel Ratio">
+    Coordinates are scaled for high-DPI displays:
+    ```javascript chrome-extension/content.js
+    coordinates: {
+      x: e.clientX * window.devicePixelRatio,
+      y: e.clientY * window.devicePixelRatio
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Capture Failures">
+    If capture fails (tab closed, window minimized), errors are silently ignored:
+    ```javascript
+    chrome.tabs.captureVisibleTab(windowId, { format: 'png' }, (dataUrl) => {
+      if (chrome.runtime.lastError) {
+        console.error('Screenshot capture failed:', chrome.runtime.lastError);
+        return; // Silently fail
+      }
+      saveEventData(dataUrl);
+    });
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Viewing Screenshots
+
+Screenshots can be viewed in the **Visibility Dashboard**:
+
+1. Click ContextFort icon in Chrome toolbar
+2. Navigate to "Visibility" page
+3. Select a session to view all screenshots
+4. Click screenshot to view full size
+5. Download individual screenshots or entire session
+
+<Card title="Open Visibility Dashboard" icon="chart-line" href="chrome-extension://[extension-id]/dashboard/visibility/index.html">
+  View all captured screenshots organized by session
+</Card>
+
+## Export Screenshots
+
+Export screenshots for offline review or audit:
+
+```javascript
+// Export all screenshots for a session
+chrome.storage.local.get(['screenshots'], (result) => {
+  const screenshots = result.screenshots || [];
+  const sessionScreenshots = screenshots.filter(s => s.sessionId === sessionId);
+  
+  // Convert to JSON for export
+  const exportData = JSON.stringify(sessionScreenshots, null, 2);
+  const blob = new Blob([exportData], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  
+  // Trigger download
+  chrome.downloads.download({
+    url: url,
+    filename: `contextfort-session-${sessionId}.json`,
+    saveAs: true
+  });
+});
+```
+
+<Note>
+**Export Format**: Screenshots export as JSON with base64-encoded PNG data URLs. You can extract the data URLs and save as individual PNG files.
+</Note>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Visibility Dashboard" icon="eye" href="/features/visibility">
+    Learn about session tracking and monitoring
+  </Card>
+  <Card title="Session Isolation" icon="cookie" href="/features/session-isolation">
+    Understand how screenshots relate to session swaps
+  </Card>
+  <Card title="Blocking Rules" icon="ban" href="/features/blocking-rules">
+    See how blocking events are captured in screenshots
+  </Card>
+  <Card title="Data Policy" icon="shield" href="/security/data-policy">
+    Read the full data policy and security details
+  </Card>
+</CardGroup>
