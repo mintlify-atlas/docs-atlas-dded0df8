@@ -461,10 +461,14 @@ async function processStorageQueue() {
     ```
   </Step>
   <Step title="Delete Specific Screenshots">
-    Via Dashboard (coming soon):
-    - View all screenshots
-    - Select individual screenshots to delete
-    - Bulk delete by session
+    Currently, you can delete all screenshots via Chrome storage. Individual screenshot deletion via the dashboard is not yet available.
+    
+    To delete all screenshots:
+    ```javascript
+    chrome.storage.local.remove(['screenshots'], () => {
+      console.log('Screenshots deleted');
+    });
+    ```
   </Step>
 </Steps>
 
