@@ -1,0 +1,108 @@
+{
+  "projectType": "saas",
+  "projectName": "ContextFort",
+  "projectDescription": "Security monitoring and control system for browser-based AI agents",
+  "theme": "aspen",
+  "primaryColor": "#4ADE80",
+  "lightColor": "#22C55E",
+  "darkColor": "#16A34A",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/visibility",
+              "features/session-isolation",
+              "features/blocking-rules",
+              "features/screenshots"
+            ]
+          },
+          {
+            "group": "Dashboard",
+            "pages": [
+              "dashboard/overview",
+              "dashboard/visibility",
+              "dashboard/instances",
+              "dashboard/domains",
+              "dashboard/credentials",
+              "dashboard/rules",
+              "dashboard/downloads"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/governance-rules",
+              "configuration/url-blocking",
+              "configuration/action-blocking",
+              "configuration/analytics"
+            ]
+          },
+          {
+            "group": "Security & Compliance",
+            "pages": [
+              "security/data-policy",
+              "security/security-policy",
+              "security/compliance"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Resources",
+        "groups": [
+          {
+            "group": "Resources",
+            "pages": [
+              "resources/architecture",
+              "resources/browser-support",
+              "resources/troubleshooting",
+              "resources/faq"
+            ]
+          },
+          {
+            "group": "Development",
+            "pages": [
+              "development/building-from-source",
+              "development/contributing"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Real-time agent detection and monitoring",
+    "Screenshot capture during agent sessions",
+    "Session isolation with cookie swapping",
+    "URL and domain blocking rules",
+    "Action blocking (clicks, navigation, POST requests)",
+    "Governance rules for compliance",
+    "Web dashboard for session visibility",
+    "Local-first data storage (no external servers)",
+    "Chrome extension with Manifest V3",
+    "PostHog analytics (optional)"
+  ],
+  "publicApiSurface": [
+    "Chrome Extension API (chrome.runtime, chrome.storage, chrome.tabs)",
+    "Session Management (swapToAgentSession, swapAllDomainsToHuman)",
+    "Cookie Management (captureCookies, restoreCookies, clearCookies)",
+    "Blocking Rules (urlBlockingRules, urlPairBlockingRules, blockedActions, governanceRules)",
+    "Screenshot API (captureScreenshot, saveScreenshot)",
+    "Dashboard Pages (/visibility, /instances, /domains, /credentials, /rules, /downloads)",
+    "Storage API (sessionProfiles, screenshots, sessions, blockingRules)",
+    "Message Passing (AGENT_DETECTED, ACTION_BLOCKED, SCREENSHOT_TRIGGER)",
+    "Notification API (showInPageNotification, showLoginRequiredNotification)"
+  ]
+}
